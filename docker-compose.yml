@@ -1,0 +1,54 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server:/app/server
+      - /app/server/node_modules
+    command: npm run start
+    depends_on:
+      - db
+    links:
+      - db
+      - redis
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./client:/app/client
+      - /app/client/node_modules
+    links:
+      - server
+    command: npm run dev
+    restart: always
+
+  db:
+    image: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: devtest
+      POSTGRES_DB: db_template_nestjs
+      POSTGRES_HOST: db
+    volumes:
+      - docker-data-postgresql:/var/lib/postgresql/data
+  adminer:
+    image: adminer
+    ports:
+      - 8080:8080
+  redis:
+    image: redis
+    container_name: cache
+    expose:
+      - 6379
+
+volumes:
+  docker-data-postgresql:

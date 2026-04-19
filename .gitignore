@@ -1,0 +1,10 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Claude
+.claude/
+
+# node_modules (các folder con đã có .gitignore riêng nhưng phòng hờ)
+node_modules/
